@@ -1,0 +1,131 @@
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Arrow IPC — zero-deserialization PoC</title>
+<style>
+  :root {
+    color-scheme: light dark;
+  }
+
+  body {
+    font: 15px/1.5 -apple-system, system-ui, sans-serif;
+    max-width: 900px;
+    margin: 2rem auto;
+    padding: 0 1rem;
+  }
+
+  h1 {
+    font-size: 1.4rem;
+  }
+
+  h2 {
+    font-size: 1.05rem;
+    margin-top: 2rem;
+  }
+
+  button {
+    font: inherit;
+    padding: .5rem .9rem;
+    margin: .2rem .3rem .2rem 0;
+    border: 1px solid #8888;
+    border-radius: 6px;
+    background: #8881;
+    cursor: pointer;
+  }
+
+  button:hover {
+    background: #8883;
+  }
+
+  button:disabled {
+    opacity: .5;
+    cursor: default;
+  }
+
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    margin-top: .5rem;
+  }
+
+  th,
+  td {
+    text-align: left;
+    padding: .35rem .6rem;
+    border-bottom: 1px solid #8883;
+  }
+
+  td.num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ok {
+    color: #1a8f3c;
+    font-weight: 600;
+  }
+
+  .bad {
+    color: #c0392b;
+    font-weight: 600;
+  }
+
+  pre {
+    background: #8881;
+    padding: .8rem;
+    border-radius: 6px;
+    overflow-x: auto;
+  }
+
+  .muted {
+    color: #888;
+  }
+
+  code {
+    background: #8882;
+    padding: 0 .25rem;
+    border-radius: 3px;
+  }
+</style>
+
+<h1>Apache Arrow near-zero-copy IPC: Python ⇄ Browser</h1>
+<p class="muted">
+  One boundary copy out of the Python process is unavoidable (the browser is a
+  sandbox: no mmap, no shared memory with a foreign OS process). What we
+  <em>can</em> get is <strong>zero deserialization</strong>: the wire bytes are
+  the Arrow columnar layout, so the browser points its column vectors straight
+  at the received <code>ArrayBuffer</code>.
+</p>
+
+<h2>Python → Browser (heavy direction)</h2>
+<p>Serve <code>shared/data.arrow</code> three ways and compare. Run
+  <code>python producer.py</code> first.
+</p>
+<div>
+  <button id="btn-http">A · HTTP fetch (os.sendfile)</button>
+  <button id="btn-ws">B · WebSocket</button>
+  <button id="btn-fsa">C · File System Access (pick shared/ dir)</button>
+</div>
+<table id="results">
+  <thead>
+    <tr>
+      <th>transport</th>
+      <th>bytes</th>
+      <th>ms</th>
+      <th>MB/s</th>
+      <th>rows</th>
+      <th>zero-deser?</th>
+    </tr>
+  </thead>
+  <tbody></tbody>
+</table>
+
+<h2>Browser → Python (light direction)</h2>
+<p>Build a small Arrow table in JS, POST it, Python mmaps &amp; reads it
+  zero-copy and returns the address-range proof.</p>
+<button id="btn-ingest">Send table → Python</button>
+<pre id="ingest-out" class="muted">(no result yet)</pre>
+
+<!-- Arrow ships a UMD bundle (not ESM); load it as a classic script so it
+     populates window.Arrow before the deferred module below runs. -->
+<script src="./vendor/arrow.min.js"></script>
+<script type="module" src="./app.js"></script>
