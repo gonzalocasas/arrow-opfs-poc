@@ -125,11 +125,11 @@ Python's copy is the disk write, the browser's copy is the disk read.
 
 ## Measured (Apple Silicon, 2M rows / 64 MB, localhost)
 
-| transport | throughput | zero-deser |
-|-----------|-----------:|:----------:|
-| Python mmap read-back | ~64 MB in ~18 ms (metadata only) | n/a (true mmap) |
-| A · HTTP + sendfile | ~465 MB/s | ✓ |
-| B · WebSocket | ~690 MB/s | ✓ |
+|transport           |      bytes |         ms |         MB/s  | rows      | zero-deser?  |
+|--------------------|-----------:|:----------:|--------------:|:----------|--------------|
+| HTTP + sendfile	   |    64.0 MB |       90.6 |	        706	 | 2,000,000 |	yes ✓       |
+| WebSocket	         |    64.0 MB |      194.7 |	        329	 | 2,000,000 |	yes ✓       |
+| File System Access |    64.0 MB |       43.1 |	        1485 | 2,000,000 |	yes ✓       |
 
 Numbers are illustrative (localhost, includes arrow-js table construction).
 The point is not the MB/s but the ✓: no deserialization on either side.
